@@ -113,13 +113,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .hero-slide-place span { font-size: 11px; }
 .hero-slide-place a { margin-top: 3px; color: #ffffffd9; font-size: 9px; }
 .hero-slide-place a:hover { color: white; text-decoration: underline; }
-.hero-slide-controls { display: flex; flex: 0 0 auto; gap: 7px; }
-.hero-slide-controls button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #ffffff80; border-radius: 50%; background: #1618188c; color: white; backdrop-filter: blur(7px); transition: .2s ease; }
-.hero-slide-controls button:hover { border-color: white; background: #161818c9; }
-.hero-slide-pagination { position: absolute; z-index: 1; bottom: 14px; left: 50%; display: flex; gap: 6px; transform: translateX(-50%); }
-.hero-slide-pagination button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 9px; background: #ffffff9c; transition: width .2s ease,background .2s ease; }
-.hero-slide-pagination button.active { width: 22px; background: white; }
-.hero-slide-pagination button:focus-visible, .hero-slide-controls button:focus-visible { outline: 3px solid #f5a46f; outline-offset: 3px; }
 @keyframes hero-photo-enter { from { opacity: .7; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .hero-background { animation: none; } }
 
@@ -483,9 +476,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .hero-slide-caption { right: 12px; bottom: 32px; left: 12px; gap: 8px; }
   .hero-slide-place strong { font-size: 13px; }
   .hero-slide-place span { font-size: 10px; }
-  .hero-slide-controls { gap: 4px; }
-  .hero-slide-controls button { width: 30px; height: 30px; }
-  .hero-slide-pagination { bottom: 11px; }
   .hero-search-field { gap: 8px; padding: 8px 5px; }
   .search-field-date-time { margin-top: 2px; }
   .search-date-time-control { height: 27px; padding: 0 5px; }

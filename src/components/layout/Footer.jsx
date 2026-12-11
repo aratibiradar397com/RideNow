@@ -26,6 +26,7 @@ export default function Footer() {
           <a href="#/help/faqs">FAQs</a>
           <a href="#/help/rental-policies">Rental Policies</a>
           <a href="#/help/cancellation-policy">Cancellation Policy</a>
+          <a href="#/admin">Admin Dashboard (demo)</a>
         </div>
         <div className="newsletter">
           <h3>Join the Ride</h3>

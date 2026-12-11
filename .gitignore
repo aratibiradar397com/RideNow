@@ -8,3 +8,14 @@ yarn-debug.log*
 pnpm-debug.log*
 .DS_Store
 Thumbs.db
+
+# VS Code
+.vscode/
+
+# Java / Maven generated files
+backend/target/
+
+# Backend environment secrets
+backend/.env
+backend/.env.*
+!backend/.env.example

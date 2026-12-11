@@ -15,13 +15,13 @@ import BookingReview from './pages/BookingReview.jsx';
 import PaymentPage from './pages/PaymentPage.jsx';
 import BookingConfirmation from './pages/BookingConfirmation.jsx';
 import MyBookings from './pages/MyBookings.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import { getAccessToken } from './services/api/apiClient.js';
 import {
   createBookingDraft,
   getBookingDraft,
   getSearchRentalDates,
-  hasDemoSession,
-  saveBookingDraft,
-  setDemoSession
+  saveBookingDraft
 } from './services/mockBookingService.js';
 
 const helpSections = {
@@ -34,6 +34,7 @@ const helpSections = {
 };
 
 function getRoute(hash) {
+  if (hash === '#/admin') return { page: 'admin' };
   const vehicleMatch = hash.match(/^#\/vehicle\/([^/]+)$/);
   if (vehicleMatch) return { page: 'vehicle', vehicleId: vehicleMatch[1] };
   const confirmationMatch = hash.match(/^#\/booking\/confirmation\/([^/]+)$/);
@@ -70,9 +71,14 @@ export default function App() {
   }
 
   function startBooking(vehicle) {
-    saveBookingDraft(createBookingDraft(vehicle, location, getSearchRentalDates()));
-    window.location.hash = hasDemoSession() ? '#/booking/details' : '#/sign-in';
-  }
+  saveBookingDraft(
+    createBookingDraft(vehicle, location, getSearchRentalDates())
+  );
+
+  window.location.hash = getAccessToken()
+    ? '#/booking/details'
+    : '#/sign-in';
+}
 
   function continueBookingWithDemo(customer) {
     const draft = getBookingDraft();
@@ -280,6 +286,8 @@ export default function App() {
             <BookingConfirmation bookingId={route.bookingId} onBack={goBack} />
           ) : route.page === 'my-bookings' ? (
             <MyBookings onBack={goBack} />
+          ) : route.page === 'admin' ? (
+            <AdminDashboard onBack={goBack} />
           ) : (
             <AuthPage
               mode={route.page}

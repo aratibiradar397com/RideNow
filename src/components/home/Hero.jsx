@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, Pause, Play, Search } from 'lucide-react';
+import { CalendarDays, Clock3, MapPin, Search } from 'lucide-react';
 import { locations } from '../../data/locations.js';
 import { getSearchRentalDates, saveSearchRentalDates } from '../../services/mockBookingService.js';
 
-const SLIDE_DURATION = 2000;
+const SLIDE_DURATION = 2500;
 const DEFAULT_HERO_IMAGE = 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=2200&q=90';
 
 export default function Hero({ location, onLocationChange, showDefaultBackground }) {
@@ -14,7 +14,7 @@ export default function Hero({ location, onLocationChange, showDefaultBackground
   const [endTime, setEndTime] = useState(savedDates.returnTime || '10:00');
   const [message, setMessage] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const places = locations[location] ?? locations.Vijayapura;
   const place = places[activeIndex];
   const showLocationSlider = Boolean(location) && !showDefaultBackground;
@@ -26,23 +26,21 @@ export default function Hero({ location, onLocationChange, showDefaultBackground
   }, [location]);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!showLocationSlider || !isPlaying || reducedMotion.matches || places.length < 2) return undefined;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setReducedMotion(preference.matches);
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!showLocationSlider || reducedMotion || places.length < 2) return undefined;
 
     const timer = window.setInterval(() => {
       setActiveIndex(index => (index + 1) % places.length);
     }, SLIDE_DURATION);
 
     return () => window.clearInterval(timer);
-  }, [isPlaying, location, places.length, showLocationSlider]);
-
-  function showPrevious() {
-    setActiveIndex(index => (index - 1 + places.length) % places.length);
-  }
-
-  function showNext() {
-    setActiveIndex(index => (index + 1) % places.length);
-  }
+  }, [location, places.length, reducedMotion, showLocationSlider]);
 
   function updateRentalDates(pickupDate, pickupTime, returnDate, returnTime) {
     try {
@@ -159,39 +157,10 @@ export default function Hero({ location, onLocationChange, showDefaultBackground
       {showLocationSlider && (
         <>
           <div className="hero-slide-caption">
-            <div className="hero-slide-place" aria-live={isPlaying ? 'off' : 'polite'}>
+            <div className="hero-slide-place" aria-live="off">
               <strong>{place.name}</strong>
               <span>{location}, Karnataka</span>
             </div>
-            <div className="hero-slide-controls" aria-label="Location photo controls">
-              <button type="button" aria-label="Previous attraction" onClick={showPrevious}>
-                <ChevronLeft size={17} />
-              </button>
-              <button
-                type="button"
-                aria-label={isPlaying ? 'Pause photo slider' : 'Play photo slider'}
-                aria-pressed={!isPlaying}
-                onClick={() => setIsPlaying(playing => !playing)}
-              >
-                {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-              </button>
-              <button type="button" aria-label="Next attraction" onClick={showNext}>
-                <ChevronRight size={17} />
-              </button>
-            </div>
-          </div>
-
-          <div className="hero-slide-pagination" aria-label="Choose a location photo">
-            {places.map((item, index) => (
-              <button
-                type="button"
-                key={item.name}
-                className={index === activeIndex ? 'active' : ''}
-                aria-label={`Show ${item.name}`}
-                aria-current={index === activeIndex ? 'true' : undefined}
-                onClick={() => setActiveIndex(index)}
-              />
-            ))}
           </div>
         </>
       )}

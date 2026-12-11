@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { CreditCard, Smartphone } from 'lucide-react';
 import BookingPageFrame from '../components/booking/BookingPageFrame.jsx';
 import BookingSummary from '../components/booking/BookingSummary.jsx';
-import { vehicles } from '../data/vehicles.js';
+import { getVehicles } from '../services/vehicleInventoryService.js';
 import { getBookingDraft, getPriceBreakdown, saveDemoBooking } from '../services/mockBookingService.js';
 
 const paymentOptions = [
@@ -12,7 +12,7 @@ const paymentOptions = [
 
 export default function PaymentPage({ onBack }) {
   const draft = getBookingDraft();
-  const vehicle = draft && vehicles.find(item => String(item.id) === String(draft.vehicleId));
+  const vehicle = draft && getVehicles().find(item => item.vehicleId === String(draft.vehicleId));
   const [method, setMethod] = useState('upi-demo');
   const [status, setStatus] = useState('ready');
   const [error, setError] = useState('');

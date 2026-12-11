@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import BookingPageFrame from '../components/booking/BookingPageFrame.jsx';
 import { getDemoBookings } from '../services/mockBookingService.js';
+import { getVehicles } from '../services/vehicleInventoryService.js';
 
 export default function MyBookings({ onBack }) {
   const [bookings, setBookings] = useState([]);
@@ -38,16 +39,16 @@ export default function MyBookings({ onBack }) {
         <>
           <div className="my-bookings-list">
             {bookings.map(booking => (
-              <article className="my-booking-card" key={booking.id}>
+              <article className="my-booking-card" key={booking.bookingId ?? booking.id}>
                 <div>
-                  <span className="vehicle-model-kicker">{booking.id}</span>
-                  <h2>{booking.vehicle.name}</h2>
-                  <p>{booking.draft.location} · {booking.draft.pickupDate} to {booking.draft.returnDate}</p>
-                  <span className="booking-demo-status">{booking.status}</span>
+                  <span className="vehicle-model-kicker">{booking.bookingId ?? booking.id}</span>
+                  <h2>{booking.vehicle?.vehicleName || getVehicles().find(vehicle => vehicle.vehicleId === booking.vehicleId)?.vehicleName || 'Vehicle unavailable'}</h2>
+                  <p>{booking.pickupLocation || booking.draft?.location} · {booking.pickupDateTime ? new Date(booking.pickupDateTime).toLocaleString() : booking.draft?.pickupDate} to {booking.returnDateTime ? new Date(booking.returnDateTime).toLocaleString() : booking.draft?.returnDate}</p>
+                  <span className="booking-demo-status">{booking.demoStatus || booking.status || booking.bookingStatus}</span>
                 </div>
                 <div className="my-booking-actions">
-                  <strong>Estimate ₹{booking.price.total.toLocaleString('en-IN')}</strong>
-                  <a className="button button-outline" href={`#/booking/confirmation/${encodeURIComponent(booking.id)}`}>View demo details</a>
+                  <strong>Estimate ₹{(booking.priceBreakdown?.total ?? booking.price?.total ?? booking.rentalAmount ?? 0).toLocaleString('en-IN')}</strong>
+                  <a className="button button-outline" href={`#/booking/confirmation/${encodeURIComponent(booking.bookingId ?? booking.id)}`}>View demo details</a>
                 </div>
               </article>
             ))}
